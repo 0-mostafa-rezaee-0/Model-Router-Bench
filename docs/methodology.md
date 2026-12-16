@@ -16,6 +16,7 @@
 | Cheapest passing | Offline: cheapest model whose benchmark accuracy clears the bar | Yes, at selection time |
 | Cascade | Per request: accept the first output that passes validation | No |
 | Agreement cascade | Per request: accept the first output that passes validation and equals an earlier valid output from another model | No |
+| Agreement cascade, parallel start | Same decisions; the three cheapest models are called at once (latency = slowest of them), and all three are paid for | No |
 
 Models are tried in order of list price. The last model's answer is always accepted.
 

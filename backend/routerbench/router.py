@@ -10,6 +10,9 @@
   passes validation AND an independent model gave the same answer. This catches
   "silent" errors that look valid (an off-by-one quantity) at the price of one
   extra cheap call.
+- agreement cascade, parallel start: same decisions, but the first k models
+  are called at the same time. Their latencies overlap (max, not sum), and you
+  pay for all k even when fewer would have been enough.
 """
 
 from __future__ import annotations
@@ -37,14 +40,18 @@ class RouteResult:
     output: Extraction | None
     model: str
     attempts: list[Attempt] = field(default_factory=list)
+    parallel_start: int = 1  # how many of the first attempts ran at the same time
 
     @property
     def cost_usd(self) -> float:
         return sum(a.cost_usd for a in self.attempts)
 
     @property
-    def latency_ms(self) -> float:  # tries run one after another
-        return sum(a.latency_ms for a in self.attempts)
+    def latency_ms(self) -> float:
+        # The first `parallel_start` tries overlap; the rest run one after another.
+        head = self.attempts[: self.parallel_start]
+        tail = self.attempts[self.parallel_start:]
+        return max((a.latency_ms for a in head), default=0.0) + sum(a.latency_ms for a in tail)
 
     @property
     def escalations(self) -> int:
@@ -82,10 +89,12 @@ def cascade(chain: list[tuple[ModelSpec, Provider]], text: str, example: Example
 
 
 def agreement_cascade(chain: list[tuple[ModelSpec, Provider]], text: str,
-                      example: Example | None = None) -> RouteResult:
+                      example: Example | None = None, parallel_start: int = 1) -> RouteResult:
+    """With parallel_start=k the first k models are called together. The accepted
+    answer is the same as the sequential version; latency and cost change."""
     if not chain:
         raise ValueError("agreement cascade needs at least one model")
-    result = RouteResult(None, "")
+    result = RouteResult(None, "", parallel_start=min(parallel_start, len(chain)))
     valid: list[tuple[Extraction, str]] = []
     for i, (spec, provider) in enumerate(chain):
         ext, attempt = call(spec, provider, text, example)
@@ -100,6 +109,12 @@ def agreement_cascade(chain: list[tuple[ModelSpec, Provider]], text: str,
         if passed:
             attempt.issues.append("valid, but no other model agreed yet")
             valid.append((ext, spec.name))
+    # Models launched in parallel but not needed still cost money.
+    for spec, provider in chain[len(result.attempts):result.parallel_start]:
+        _, attempt = call(spec, provider, text, example)
+        attempt.accepted = False
+        attempt.issues = ["called in parallel, not needed"]
+        result.attempts.append(attempt)
     return result
 
 

@@ -18,6 +18,7 @@ from .scoring import field_accuracy, summarize
 
 CASCADE = "cascade (validate, then escalate)"
 AGREEMENT = "agreement cascade (validate + 2 models agree)"
+PARALLEL = "agreement cascade, first three models in parallel"
 
 
 def _row(example: Example, result: RouteResult) -> dict:
@@ -54,13 +55,15 @@ def run(bar: float | None = None) -> dict:
     chain = [(s, providers[s.name]) for s in cost_order(specs)]
     cascade_rows = [_row(e, cascade(chain, e.text, e)) for e in examples]
     agree_rows = [_row(e, agreement_cascade(chain, e.text, e)) for e in examples]
+    parallel_rows = [_row(e, agreement_cascade(chain, e.text, e, parallel_start=3)) for e in examples]
     policies = {
         f"always {strongest} (strongest)": model_metrics[strongest],
         f"always {pick} (cheapest passing)": model_metrics[pick],
         CASCADE: summarize(cascade_rows),
         AGREEMENT: summarize(agree_rows),
+        PARALLEL: summarize(parallel_rows),
     }
-    for name, rows in ((CASCADE, cascade_rows), (AGREEMENT, agree_rows)):
+    for name, rows in ((CASCADE, cascade_rows), (AGREEMENT, agree_rows), (PARALLEL, parallel_rows)):
         share: dict[str, int] = {}
         for r in rows:
             share[r["model"]] = share.get(r["model"], 0) + 1
@@ -76,7 +79,7 @@ def run(bar: float | None = None) -> dict:
         "cheapest_passing_model": pick,
         "models": {s.name: {**model_metrics[s.name], "provider": s.provider, "note": s.note} for s in specs},
         "policies": policies,
-        "rows": {CASCADE: cascade_rows, AGREEMENT: agree_rows},
+        "rows": {CASCADE: cascade_rows, AGREEMENT: agree_rows, PARALLEL: parallel_rows},
     }
 
 
@@ -96,7 +99,7 @@ def to_markdown(res: dict) -> str:
     out += [line(n, m) for n, m in res["policies"].items()]
     strongest = res["models"][res["strongest_model"]]
     out.append("")
-    for name in (CASCADE, AGREEMENT):
+    for name in (CASCADE, AGREEMENT, PARALLEL):
         pol = res["policies"][name]
         saving = 1 - pol["cost_per_1k_usd"] / strongest["cost_per_1k_usd"] if strongest["cost_per_1k_usd"] else 0
         out.append(f"- **{name}:** answered by " + ", ".join(f"{k} {v}" for k, v in pol["answered_by"].items())

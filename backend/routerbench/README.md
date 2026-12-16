@@ -12,7 +12,7 @@ All the logic of the project. Each module does one job, so you can read them in 
 | [`schema.py`](schema.py) | The task: product catalog, `Extraction` schema, JSON parsing, and **label-free validation** |
 | [`data.py`](data.py) | Loads the labelled requests from `data/requests.jsonl` |
 | [`providers.py`](providers.py) | One interface for the regex baseline, simulated LLM tiers, Ollama and OpenAI-compatible APIs |
-| [`router.py`](router.py) | Routing policies: single model, cheapest passing, cascade, agreement cascade |
+| [`router.py`](router.py) | Routing policies: single model, cheapest passing, cascade, agreement cascade (sequential or parallel start) |
 | [`scoring.py`](scoring.py) | Field accuracy against gold labels, percentiles, metric summaries |
 | [`bench.py`](bench.py) | Runs every model and policy, writes `results/latest.json` and `results/report.md` |
 | [`api.py`](api.py) | FastAPI app exposing routing and results |

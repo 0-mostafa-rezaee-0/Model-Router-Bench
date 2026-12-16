@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { getExamples, route, type Example, type RouteResponse } from "@/lib/api";
 
-const POLICIES = ["agreement", "cascade", "rules-baseline", "small-local-3b", "small-api", "mid-api", "large-api"];
+const POLICIES = ["agreement", "agreement-parallel", "cascade", "rules-baseline", "small-local-3b", "small-api", "mid-api", "large-api"];
 
 export default function Playground() {
   const [text, setText] = useState("");

@@ -30,7 +30,7 @@ app.add_middleware(
 
 class RouteRequest(BaseModel):
     text: str = Field(min_length=5, max_length=4000)
-    policy: str = Field("agreement", description="'agreement', 'cascade' or a model name")
+    policy: str = Field("agreement", description="'agreement', 'agreement-parallel', 'cascade' or a model name")
 
 
 def _registry():
@@ -62,6 +62,8 @@ def route(req: RouteRequest) -> dict:
     chain = [(s, providers[s.name]) for s in cost_order(specs)]
     if req.policy == "agreement":
         result = agreement_cascade(chain, req.text, example)
+    elif req.policy == "agreement-parallel":
+        result = agreement_cascade(chain, req.text, example, parallel_start=3)
     elif req.policy == "cascade":
         result = cascade(chain, req.text, example)
     else:

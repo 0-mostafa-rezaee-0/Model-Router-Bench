@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img alt="tests" src="https://img.shields.io/badge/tests-21%20passing-2E7D32">
+  <img alt="tests" src="https://img.shields.io/badge/tests-23%20passing-2E7D32">
   <img alt="routing" src="https://img.shields.io/badge/agreement%20routing-99.2%25%20acc%20at%2081%25%20lower%20cost-2E7D32">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
@@ -48,12 +48,13 @@ Model Router Bench answers these on one concrete task: turning a free-text order
 | Always the cheapest model that passes the bar (`mid-api`) | 95.8% | 79.2% | $0.120 | 589 ms | 651 ms |
 | Cascade: validate, escalate on failure | 93.3% | 70.8% | $0.001 | 0 ms | 448 ms |
 | **Agreement cascade: validate + two models agree** | **99.2%** | **95.8%** | **$0.180** | 792 ms | 2445 ms |
+| Agreement cascade, first three models called in parallel | 99.2% | 95.8% | $0.191 | 521 ms | 2007 ms |
 
 What the numbers say:
 
 1. **A plain cascade is very cheap but misses the bar.** Label-free validation catches broken outputs (invalid JSON, a missing field, an email that is not in the message), but not *silent* errors that look valid, such as an off-by-one quantity. The free regex baseline answers 20 of 24 requests and is confidently wrong on several hard ones.
 2. **Agreement fixes most of that.** Accept a cheap answer only when it passes validation *and* a second, independent model gives the same answer. This matches the strongest model's quality at about **81% lower cost**.
-3. **The price is tail latency.** Hard requests climb the ladder one model at a time, so p95 latency doubles. If latency matters more than cost, run the first two models in parallel or start hard-looking requests higher up the ladder.
+3. **The price is latency, and you can buy it back.** Requests climb the ladder one model at a time, so p95 latency doubles. Calling the three cheapest models at the same time gives the same answers, cuts median latency from 792 ms to 521 ms (faster than the strongest model alone) and costs only about 6% more, because you sometimes pay for a call you did not need.
 
 > The default models are **calibrated simulators** of LLM tiers (see [section 8](#8-design-decisions-and-limits)), so the absolute numbers are illustrative. The method, the code paths and the conclusions are what this repo demonstrates; [section 5](#5-running-real-models) shows how to run the same benchmark on real models.
 
@@ -73,7 +74,7 @@ flowchart LR
 1. **Task and data** ([`data/`](data/)): 24 synthetic order requests with gold JSON labels. Hard items include corrections ("make that 5 instead of 3"), an assistant writing for someone else, a cc'd manager and number words ("half a dozen").
 2. **Providers** ([`backend/routerbench/providers.py`](backend/routerbench/providers.py)): one interface for a regex baseline, simulated LLM tiers, Ollama and any OpenAI-compatible API. Every call returns raw text, token counts and latency.
 3. **Validation** ([`schema.py`](backend/routerbench/schema.py)): Pydantic schema plus checks that need no label: required fields, email and name appear in the message, product is in the catalog, quantity in range, ISO date.
-4. **Routing** ([`router.py`](backend/routerbench/router.py)): single model, cheapest passing model, cascade and agreement cascade. Cost and latency add up over every try.
+4. **Routing** ([`router.py`](backend/routerbench/router.py)): single model, cheapest passing model, cascade, agreement cascade, and agreement cascade with a parallel start. Cost adds up over every call; latency adds up over calls made one after another.
 5. **Benchmark** ([`bench.py`](backend/routerbench/bench.py)): runs every model and policy, scores field accuracy and exact match, and writes `results/latest.json` and `results/report.md`.
 6. **API and UI**: FastAPI serves `/route`, `/results`, `/benchmark`; the Next.js page shows the tables and a playground that traces each routing decision.
 
@@ -132,7 +133,7 @@ Every folder has its own README that explains what is inside.
 
 # 7. Testing and CI
 
-- 21 pytest tests: schema and validation, the regex baseline, simulator determinism, every routing policy, the API, and a **quality gate**.
+- 23 pytest tests: schema and validation, the regex baseline, simulator determinism, every routing policy, the API, and a **quality gate**.
 - The quality gate fails the build if the agreement cascade drops below the quality bar or costs more than half of always using the strongest model.
 - GitHub Actions runs the tests, publishes the benchmark report to the job summary, and type-checks and builds the frontend on every push and pull request.
 
@@ -146,7 +147,7 @@ Every folder has its own README that explains what is inside.
 # 9. Roadmap
 
 - [ ] Run the benchmark on 2 local Ollama models and publish the real-model report
-- [ ] Parallel first step (rules + small model at once) to cut tail latency
+- [x] Parallel first step to cut latency
 - [ ] Difficulty-aware entry point: start long or self-correcting messages higher up the ladder
 - [ ] Larger dataset with a dev / test split
 - [ ] Deploy the dashboard (Vercel Hobby) with the bundled snapshot

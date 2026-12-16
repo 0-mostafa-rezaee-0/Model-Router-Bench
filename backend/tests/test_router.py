@@ -54,3 +54,17 @@ def test_cheapest_passing_and_cost_order():
     assert cheapest_passing(metrics, specs, 0.98) == "big"
     assert cheapest_passing(metrics, specs, 1.0) == "big"
     assert [s.name for s in cost_order(specs)] == ["small", "big"]
+
+
+def test_parallel_start_keeps_decisions_and_overlaps_latency():
+    seq = agreement_cascade(chain(SILENT, RIGHT, RIGHT), TEXT)
+    par = agreement_cascade(chain(SILENT, RIGHT, RIGHT), TEXT, parallel_start=2)
+    assert par.model == seq.model and par.cost_usd == seq.cost_usd
+    assert seq.latency_ms == 30.0 and par.latency_ms == 20.0
+
+
+def test_parallel_start_pays_for_unneeded_calls():
+    res = agreement_cascade(chain(RIGHT, RIGHT, RIGHT), TEXT, parallel_start=3)
+    assert res.model == "m1" and len(res.attempts) == 3
+    assert res.attempts[2].issues == ["called in parallel, not needed"]
+    assert res.latency_ms == 10.0
