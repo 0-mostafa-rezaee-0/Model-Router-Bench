@@ -1,0 +1,10 @@
+{
+  "_note": "Example registry for real models. Copy to models.local.json, edit names and prices, then set ROUTERBENCH_MODELS=data/models.local.json. 'ollama' needs Ollama running locally; 'openai' works with any OpenAI-compatible endpoint (OpenAI, vLLM, LM Studio...). Prices are placeholders: use your provider's current price list.",
+  "models": [
+    {"name": "rules-baseline", "provider": "rules"},
+    {"name": "llama3.2-3b-local", "provider": "ollama", "model": "llama3.2:3b", "base_url": "http://localhost:11434", "input_per_mtok": 0.0, "output_per_mtok": 0.0},
+    {"name": "qwen2.5-7b-local", "provider": "ollama", "model": "qwen2.5:7b", "base_url": "http://localhost:11434", "input_per_mtok": 0.0, "output_per_mtok": 0.0},
+    {"name": "hosted-small", "provider": "openai", "model": "YOUR-SMALL-MODEL", "base_url": "https://api.openai.com/v1", "api_key_env": "OPENAI_API_KEY", "input_per_mtok": 0.15, "output_per_mtok": 0.60},
+    {"name": "hosted-large", "provider": "openai", "model": "YOUR-LARGE-MODEL", "base_url": "https://api.openai.com/v1", "api_key_env": "OPENAI_API_KEY", "input_per_mtok": 2.50, "output_per_mtok": 10.00}
+  ]
+}

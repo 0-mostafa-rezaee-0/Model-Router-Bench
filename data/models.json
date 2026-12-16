@@ -1,0 +1,10 @@
+{
+  "_note": "Model registry. Prices are illustrative list prices in USD per 1M tokens; edit them to match the models you actually run. 'simulated' entries are calibrated simulators used by the offline benchmark; see docs/methodology.md.",
+  "models": [
+    {"name": "rules-baseline", "provider": "rules", "input_per_mtok": 0.0, "output_per_mtok": 0.0, "note": "Hand-written regex extractor. Real, deterministic, free."},
+    {"name": "small-local-3b", "provider": "simulated", "input_per_mtok": 0.02, "output_per_mtok": 0.02, "error_rate": 0.05, "base_latency_ms": 180, "ms_per_output_token": 9.0, "note": "Simulates a ~3B open model served locally (Ollama/vLLM); price approximates electricity and hardware."},
+    {"name": "small-api", "provider": "simulated", "input_per_mtok": 0.10, "output_per_mtok": 0.40, "error_rate": 0.035, "base_latency_ms": 250, "ms_per_output_token": 4.0, "note": "Simulates a small hosted API model."},
+    {"name": "mid-api", "provider": "simulated", "input_per_mtok": 0.50, "output_per_mtok": 1.50, "error_rate": 0.015, "base_latency_ms": 380, "ms_per_output_token": 6.0, "note": "Simulates a mid-size hosted API model."},
+    {"name": "large-api", "provider": "simulated", "input_per_mtok": 3.00, "output_per_mtok": 15.00, "error_rate": 0.004, "base_latency_ms": 650, "ms_per_output_token": 12.0, "note": "Simulates a frontier-size hosted API model."}
+  ]
+}
