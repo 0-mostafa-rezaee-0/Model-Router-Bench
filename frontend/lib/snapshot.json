@@ -1,0 +1,642 @@
+{
+  "generated_at": "2026-12-16T11:03:21Z",
+  "dataset_size": 24,
+  "quality_bar": 0.95,
+  "cascade_order": [
+    "rules-baseline",
+    "small-local-3b",
+    "small-api",
+    "mid-api",
+    "large-api"
+  ],
+  "strongest_model": "large-api",
+  "cheapest_passing_model": "mid-api",
+  "models": {
+    "rules-baseline": {
+      "requests": 24,
+      "field_accuracy": 0.9,
+      "exact_match": 0.625,
+      "valid_json": 1.0,
+      "cost_per_1k_usd": 0.0,
+      "latency_p50_ms": 0.0,
+      "latency_p95_ms": 0.2,
+      "by_difficulty": {
+        "easy": 1.0,
+        "medium": 0.975,
+        "hard": 0.725
+      },
+      "provider": "rules",
+      "note": "Hand-written regex extractor. Real, deterministic, free."
+    },
+    "small-local-3b": {
+      "requests": 24,
+      "field_accuracy": 0.8583,
+      "exact_match": 0.5417,
+      "valid_json": 0.9583,
+      "cost_per_1k_usd": 0.0034,
+      "latency_p50_ms": 474.3,
+      "latency_p95_ms": 576.3,
+      "by_difficulty": {
+        "easy": 0.975,
+        "medium": 0.85,
+        "hard": 0.75
+      },
+      "provider": "simulated",
+      "note": "Simulates a ~3B open model served locally (Ollama/vLLM); price approximates electricity and hardware."
+    },
+    "small-api": {
+      "requests": 24,
+      "field_accuracy": 0.925,
+      "exact_match": 0.7917,
+      "valid_json": 0.9583,
+      "cost_per_1k_usd": 0.0273,
+      "latency_p50_ms": 390.5,
+      "latency_p95_ms": 445.2,
+      "by_difficulty": {
+        "easy": 0.875,
+        "medium": 0.975,
+        "hard": 0.925
+      },
+      "provider": "simulated",
+      "note": "Simulates a small hosted API model."
+    },
+    "mid-api": {
+      "requests": 24,
+      "field_accuracy": 0.9583,
+      "exact_match": 0.7917,
+      "valid_json": 1.0,
+      "cost_per_1k_usd": 0.1198,
+      "latency_p50_ms": 589.0,
+      "latency_p95_ms": 650.5,
+      "by_difficulty": {
+        "easy": 0.925,
+        "medium": 1.0,
+        "hard": 0.95
+      },
+      "provider": "simulated",
+      "note": "Simulates a mid-size hosted API model."
+    },
+    "large-api": {
+      "requests": 24,
+      "field_accuracy": 0.9917,
+      "exact_match": 0.9583,
+      "valid_json": 1.0,
+      "cost_per_1k_usd": 0.932,
+      "latency_p50_ms": 1037.2,
+      "latency_p95_ms": 1184.2,
+      "by_difficulty": {
+        "easy": 1.0,
+        "medium": 0.975,
+        "hard": 1.0
+      },
+      "provider": "simulated",
+      "note": "Simulates a frontier-size hosted API model."
+    }
+  },
+  "policies": {
+    "always large-api (strongest)": {
+      "requests": 24,
+      "field_accuracy": 0.9917,
+      "exact_match": 0.9583,
+      "valid_json": 1.0,
+      "cost_per_1k_usd": 0.932,
+      "latency_p50_ms": 1037.2,
+      "latency_p95_ms": 1184.2,
+      "by_difficulty": {
+        "easy": 1.0,
+        "medium": 0.975,
+        "hard": 1.0
+      }
+    },
+    "always mid-api (cheapest passing)": {
+      "requests": 24,
+      "field_accuracy": 0.9583,
+      "exact_match": 0.7917,
+      "valid_json": 1.0,
+      "cost_per_1k_usd": 0.1198,
+      "latency_p50_ms": 589.0,
+      "latency_p95_ms": 650.5,
+      "by_difficulty": {
+        "easy": 0.925,
+        "medium": 1.0,
+        "hard": 0.95
+      }
+    },
+    "cascade (validate, then escalate)": {
+      "requests": 24,
+      "field_accuracy": 0.9333,
+      "exact_match": 0.7083,
+      "valid_json": 1.0,
+      "cost_per_1k_usd": 0.0006,
+      "latency_p50_ms": 0.0,
+      "latency_p95_ms": 448.0,
+      "answered_by": {
+        "rules-baseline": 20,
+        "small-local-3b": 4
+      },
+      "escalation_rate": 0.1667
+    },
+    "agreement cascade (validate + 2 models agree)": {
+      "requests": 24,
+      "field_accuracy": 0.9917,
+      "exact_match": 0.9583,
+      "valid_json": 1.0,
+      "cost_per_1k_usd": 0.1798,
+      "latency_p50_ms": 791.9,
+      "latency_p95_ms": 2445.1,
+      "answered_by": {
+        "small-local-3b": 10,
+        "small-api": 6,
+        "mid-api": 5,
+        "large-api": 3
+      },
+      "escalation_rate": 1.0
+    }
+  },
+  "rows": {
+    "cascade (validate, then escalate)": [
+      {
+        "id": "r01",
+        "difficulty": "easy",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.040800000022045424,
+        "escalations": 0
+      },
+      {
+        "id": "r02",
+        "difficulty": "easy",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.02221699998017357,
+        "escalations": 0
+      },
+      {
+        "id": "r03",
+        "difficulty": "easy",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.020990999985315284,
+        "escalations": 0
+      },
+      {
+        "id": "r04",
+        "difficulty": "easy",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.05372000003944777,
+        "escalations": 0
+      },
+      {
+        "id": "r05",
+        "difficulty": "easy",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.021572999969521334,
+        "escalations": 0
+      },
+      {
+        "id": "r06",
+        "difficulty": "easy",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.017569000021921966,
+        "escalations": 0
+      },
+      {
+        "id": "r07",
+        "difficulty": "easy",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.016066999990016484,
+        "escalations": 0
+      },
+      {
+        "id": "r08",
+        "difficulty": "easy",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.014970999984598166,
+        "escalations": 0
+      },
+      {
+        "id": "r09",
+        "difficulty": "medium",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.030441999967933953,
+        "escalations": 0
+      },
+      {
+        "id": "r10",
+        "difficulty": "medium",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.02597500002821107,
+        "escalations": 0
+      },
+      {
+        "id": "r11",
+        "difficulty": "medium",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.03734899996743479,
+        "escalations": 0
+      },
+      {
+        "id": "r12",
+        "difficulty": "medium",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.4200000000000003e-06,
+        "latency_ms": 448.02531060846155,
+        "escalations": 1
+      },
+      {
+        "id": "r13",
+        "difficulty": "medium",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.0336210000000392,
+        "escalations": 0
+      },
+      {
+        "id": "r14",
+        "difficulty": "medium",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.0213839999787524,
+        "escalations": 0
+      },
+      {
+        "id": "r15",
+        "difficulty": "medium",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.02866500000209271,
+        "escalations": 0
+      },
+      {
+        "id": "r16",
+        "difficulty": "medium",
+        "model": "rules-baseline",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.042052000026160385,
+        "escalations": 0
+      },
+      {
+        "id": "r17",
+        "difficulty": "hard",
+        "model": "rules-baseline",
+        "field_accuracy": 0.8,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.14658800000688643,
+        "escalations": 0
+      },
+      {
+        "id": "r18",
+        "difficulty": "hard",
+        "model": "rules-baseline",
+        "field_accuracy": 0.8,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.05642299998953604,
+        "escalations": 0
+      },
+      {
+        "id": "r19",
+        "difficulty": "hard",
+        "model": "small-local-3b",
+        "field_accuracy": 0.8,
+        "valid_json": true,
+        "cost_usd": 3.4400000000000005e-06,
+        "latency_ms": 424.1171453242881,
+        "escalations": 1
+      },
+      {
+        "id": "r20",
+        "difficulty": "hard",
+        "model": "rules-baseline",
+        "field_accuracy": 0.6,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.03624599997920086,
+        "escalations": 0
+      },
+      {
+        "id": "r21",
+        "difficulty": "hard",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.52e-06,
+        "latency_ms": 482.0518179392347,
+        "escalations": 1
+      },
+      {
+        "id": "r22",
+        "difficulty": "hard",
+        "model": "rules-baseline",
+        "field_accuracy": 0.8,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.022540000031767704,
+        "escalations": 0
+      },
+      {
+        "id": "r23",
+        "difficulty": "hard",
+        "model": "rules-baseline",
+        "field_accuracy": 0.8,
+        "valid_json": true,
+        "cost_usd": 0.0,
+        "latency_ms": 0.01827199997705975,
+        "escalations": 0
+      },
+      {
+        "id": "r24",
+        "difficulty": "hard",
+        "model": "small-local-3b",
+        "field_accuracy": 0.8,
+        "valid_json": true,
+        "cost_usd": 3.4000000000000005e-06,
+        "latency_ms": 428.0184993539605,
+        "escalations": 1
+      }
+    ],
+    "agreement cascade (validate + 2 models agree)": [
+      {
+        "id": "r01",
+        "difficulty": "easy",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.34e-06,
+        "latency_ms": 484.3529916977378,
+        "escalations": 1
+      },
+      {
+        "id": "r02",
+        "difficulty": "easy",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.2999999999999997e-06,
+        "latency_ms": 576.8196435895487,
+        "escalations": 1
+      },
+      {
+        "id": "r03",
+        "difficulty": "easy",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.2400000000000003e-06,
+        "latency_ms": 425.71266194886596,
+        "escalations": 1
+      },
+      {
+        "id": "r04",
+        "difficulty": "easy",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.12e-06,
+        "latency_ms": 463.14659674703256,
+        "escalations": 1
+      },
+      {
+        "id": "r05",
+        "difficulty": "easy",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.12e-06,
+        "latency_ms": 466.6832815329905,
+        "escalations": 1
+      },
+      {
+        "id": "r06",
+        "difficulty": "easy",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.1600000000000002e-06,
+        "latency_ms": 423.52669543259293,
+        "escalations": 1
+      },
+      {
+        "id": "r07",
+        "difficulty": "easy",
+        "model": "small-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 2.9780000000000003e-05,
+        "latency_ms": 910.1497731484694,
+        "escalations": 2
+      },
+      {
+        "id": "r08",
+        "difficulty": "easy",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.2400000000000003e-06,
+        "latency_ms": 444.01790428850984,
+        "escalations": 1
+      },
+      {
+        "id": "r09",
+        "difficulty": "medium",
+        "model": "small-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.134e-05,
+        "latency_ms": 788.5108199952901,
+        "escalations": 2
+      },
+      {
+        "id": "r10",
+        "difficulty": "medium",
+        "model": "mid-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.0001557,
+        "latency_ms": 1500.575246407795,
+        "escalations": 3
+      },
+      {
+        "id": "r11",
+        "difficulty": "medium",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.5e-06,
+        "latency_ms": 433.03372801726493,
+        "escalations": 1
+      },
+      {
+        "id": "r12",
+        "difficulty": "medium",
+        "model": "small-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.0720000000000004e-05,
+        "latency_ms": 789.9628584132699,
+        "escalations": 2
+      },
+      {
+        "id": "r13",
+        "difficulty": "medium",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.5e-06,
+        "latency_ms": 542.1341958008222,
+        "escalations": 1
+      },
+      {
+        "id": "r14",
+        "difficulty": "medium",
+        "model": "small-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.1e-05,
+        "latency_ms": 793.8607808626429,
+        "escalations": 2
+      },
+      {
+        "id": "r15",
+        "difficulty": "medium",
+        "model": "small-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.104e-05,
+        "latency_ms": 950.0642891847187,
+        "escalations": 2
+      },
+      {
+        "id": "r16",
+        "difficulty": "medium",
+        "model": "small-local-3b",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.38e-06,
+        "latency_ms": 552.7262615787886,
+        "escalations": 1
+      },
+      {
+        "id": "r17",
+        "difficulty": "hard",
+        "model": "mid-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.00016460000000000002,
+        "latency_ms": 1472.5158556359988,
+        "escalations": 3
+      },
+      {
+        "id": "r18",
+        "difficulty": "hard",
+        "model": "large-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.00113094,
+        "latency_ms": 2300.0965912148204,
+        "escalations": 4
+      },
+      {
+        "id": "r19",
+        "difficulty": "hard",
+        "model": "large-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.00110864,
+        "latency_ms": 2527.8051567295643,
+        "escalations": 4
+      },
+      {
+        "id": "r20",
+        "difficulty": "hard",
+        "model": "large-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.00107278,
+        "latency_ms": 2445.095449275277,
+        "escalations": 4
+      },
+      {
+        "id": "r21",
+        "difficulty": "hard",
+        "model": "small-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 3.162e-05,
+        "latency_ms": 877.7406063697429,
+        "escalations": 2
+      },
+      {
+        "id": "r22",
+        "difficulty": "hard",
+        "model": "mid-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.00015716,
+        "latency_ms": 1579.4692539713378,
+        "escalations": 3
+      },
+      {
+        "id": "r23",
+        "difficulty": "hard",
+        "model": "mid-api",
+        "field_accuracy": 1.0,
+        "valid_json": true,
+        "cost_usd": 0.00015826,
+        "latency_ms": 1464.0622582200438,
+        "escalations": 3
+      },
+      {
+        "id": "r24",
+        "difficulty": "hard",
+        "model": "mid-api",
+        "field_accuracy": 0.8,
+        "valid_json": true,
+        "cost_usd": 0.0001478,
+        "latency_ms": 1435.2969640436036,
+        "escalations": 3
+      }
+    ]
+  }
+}
